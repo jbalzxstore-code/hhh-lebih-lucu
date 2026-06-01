@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kuis Jujur</title>
+    <style>
+        body {
+            background: #121212;
+            color: white;
+            font-family: sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        h2 { text-align: center; margin-bottom: 30px; padding: 0 10px; }
+        .btn-container { display: flex; gap: 20px; position: relative; width: 100%; justify-content: center; height: 50px; }
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #btn-ya { background: #4caf50; color: white; }
+        #btn-tidak { background: #f44336; color: white; position: absolute; transition: all 0.1s ease; }
+        
+        /* Layar Prank (Sembunyi di awal) */
+        #prank-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            color: #ff0000;
+            z-index: 9999;
+            font-family: monospace;
+            box-sizing: border-box;
+            padding-top: 40vh;
+            text-align: center;
+        }
+        .flicker { animation: blink 0.03s infinite; }
+        @keyframes blink {
+            0% { opacity: 1; transform: scale(1) skewX(0deg); }
+            50% { opacity: 0.2; transform: scale(0.97) skewX(2deg); }
+            100% { opacity: 1; transform: scale(1.03) skewX(-2deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-quiz">
+        <h2>Apakah kamu beban keluarga?</h2>
+        <div class="btn-container">
+            <button id="btn-ya" onclick="mulaiPrank()">IYA</button>
+            <button id="btn-tidak" ontouchstart="kabur()" onclick="kabur()">TIDAK</button>
+        </div>
+    </div>
+
+    <div id="prank-screen" class="flicker">
+        <h1 style="font-size: 35px; margin: 0;">FATAL_ERROR</h1>
+        <p style="color: #fff; font-size: 16px;">SYSTEM OVERLOAD - CRITICAL LAG</p>
+    </div>
+
+    <script>
+        // Fungsi membuat tombol TIDAK kabur saat disentuh
+        function kabur() {
+            var btnTidak = document.getElementById('btn-tidak');
+            // Menghitung posisi acak di layar HP
+            var x = Math.random() * (window.innerWidth - btnTidak.offsetWidth);
+            var y = Math.random() * (window.innerHeight - btnTidak.offsetHeight - 100);
+            
+            btnTidak.style.left = x + 'px';
+            btnTidak.style.top = y + 'px';
+        }
+
+        // Fungsi Eksekusi Prank Suara Keras
+        function mulaiPrank() {
+            document.getElementById('main-quiz').style.display = 'none';
+            document.getElementById('prank-screen').style.display = 'block';
+
+            var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+
+            var audioCtx = new AudioContextClass();
+            var osc = audioCtx.createOscillator();
+            var gainNode = audioCtx.createGain();
+
+            osc.type = 'sawtooth'; // Karakter suara gergaji/mesin cukur
+            osc.frequency.value = 120; 
+            
+            // Start volume awal langsung lumayan keras
+            var volumeSekarang = 0.5;
+            gainNode.gain.value = volumeSekarang;
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (osc.start) { osc.start(0); } else { osc.noteOn(0); }
+
+            // LOOPING: Efek Suara Mesin Cukur Rusak + Volume Naik Sendiri Otomatis
+            var intervalId = setInterval(function() {
+                // Suara mesinnya dibikin naik turun freak biar kerasa lag parah
+                osc.frequency.value = 90 + (Math.random() * 60);
+                
+                // SISTEM PENAIK VOLUME OTOMATIS: Setiap 30ms volume dipaksa naik sampai mentok (1.8 gila kerasnya)
+                if (volumeSekarang < 1.8) {
+                    volumeSekarang += 0.05; 
+                }
+
+                // Efek suara kretek-kretek patah patah
+                if (Math.random() > 0.3) {
+                    gainNode.gain.value = volumeSekarang; 
+                } else {
+                    gainNode.gain.value = 0.05; // Drop tipis biar ada efek jeda lag
+                }
+            }, 30);
+        }
+    </script>
+</body>
+</html>
+
